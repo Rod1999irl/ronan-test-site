@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ronan Dirrane — AI Workflow Architect</title>
+  <meta name="description" content="Ronan Dirrane — AI agentic workflow specialist building N8N and Claude-powered systems that automate business operations at scale." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,200;1,9..144,300;1,9..144,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:        #090806;
+      --surface:   #0f0d09;
+      --elevated:  #181510;
+      --border:    #221e14;
+      --border-hi: #332d1e;
+
+      --cream:     #f0e6cc;
+      --cream-sec: #9a8e78;
+      --cream-dim: #4a4438;
+
+      --terra:     #c86338;
+      --terra-hi:  #e07848;
+      --terra-lo:  #7a3820;
+
+      --jungle:    #4e6b3a;
+      --jungle-hi: #6a8c50;
+      --jungle-lo: #2a3d1e;
+
+      --sand:      #c8963a;
+      --sand-hi:   #e0b048;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grain */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 998;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 300px 300px;
+    }
+
+    .serif { font-family: 'Fraunces', serif; }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: 0.07s; }
+    .d2 { transition-delay: 0.15s; }
+    .d3 { transition-delay: 0.23s; }
+    .d4 { transition-delay: 0.31s; }
+    .d5 { transition-delay: 0.39s; }
+    .d6 { transition-delay: 0.47s; }
+
+    /* ─── NAV ─── */
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      padding: 22px clamp(1.5rem, 5vw, 5rem);
+      display: flex; justify-content: space-between; align-items: center;
+      transition: background 0.4s, border-color 0.4s;
+    }
+    #nav.scrolled {
+      background: rgba(9,8,6,0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Fraunces', serif;
+      font-size: 0.9rem; font-weight: 300;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--terra-hi);
+    }
+    .nav-ig {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--cream-sec); text-decoration: none;
+      border: 1px solid var(--border-hi); padding: 7px 18px;
+      transition: color 0.25s, border-color 0.25s;
+    }
+    .nav-ig:hover { color: var(--terra-hi); border-color: var(--terra-lo); }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 8rem clamp(1.5rem, 5vw, 5rem) 6rem;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 60% at 60% 30%, rgba(200,99,56,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 70% at 10% 80%, rgba(78,107,58,0.1) 0%, transparent 50%),
+        radial-gradient(ellipse 40% 40% at 90% 80%, rgba(78,107,58,0.07) 0%, transparent 45%),
+        var(--bg);
+    }
+
+    /* Decorative tropical leaf SVG */
+    .leaf-deco {
+      position: absolute;
+      right: -4%;
+      top: -5%;
+      width: min(55vw, 680px);
+      opacity: 0.06;
+      pointer-events: none;
+      user-select: none;
+    }
+    .leaf-deco-2 {
+      position: absolute;
+      left: -8%;
+      bottom: -10%;
+      width: min(40vw, 480px);
+      opacity: 0.04;
+      pointer-events: none;
+      transform: rotate(140deg) scaleX(-1);
+    }
+
+    .hero-inner { max-width: 900px; text-align: center; position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--terra-hi); font-weight: 500; margin-bottom: 2rem;
+    }
+    .hero-eyebrow::before, .hero-eyebrow::after {
+      content: '';
+      display: block; width: 28px; height: 1px;
+      background: var(--terra-lo);
+    }
+
+    .hero-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(3.2rem, 9vw, 7.5rem);
+      font-weight: 300;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      color: var(--cream);
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--terra-hi);
+    }
+
+    .hero-sub {
+      margin: 2rem auto 0;
+      max-width: 560px;
+      font-size: 1rem;
+      line-height: 1.75;
+      color: var(--cream-sec);
+      font-weight: 300;
+    }
+
+    .hero-tags {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 0.45rem; margin-top: 2.5rem;
+    }
+    .htag {
+      font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--cream-sec); border: 1px solid var(--border-hi);
+      padding: 6px 14px; border-radius: 999px;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .htag:hover { color: var(--terra-hi); border-color: var(--terra-lo); background: rgba(200,99,56,0.06); }
+
+    /* Scroll cue */
+    .scroll-cue {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .scroll-cue span {
+      font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--cream-dim);
+    }
+    @keyframes drip {
+      0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+      40% { transform: scaleY(1); opacity: 1; }
+      80% { transform: scaleY(1); opacity: 0.3; }
+      100% { transform: scaleY(1); opacity: 0; }
+    }
+    .drip-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(180deg, var(--terra-lo), transparent);
+      animation: drip 2.2s ease-in-out infinite;
+    }
+
+    /* ─── SECTION CHROME ─── */
+    .sec { padding: 6rem clamp(1.5rem, 5vw, 5rem); }
+    .sec-label {
+      font-size: 0.65rem; letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--terra-hi); font-weight: 500;
+    }
+    .sec-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 300; letter-spacing: -0.02em; line-height: 1.1;
+      margin-top: 0.5rem;
+    }
+    .sec-title em { font-style: italic; color: var(--terra-hi); }
+
+    .divider {
+      height: 1px; margin: 0 clamp(1.5rem, 5vw, 5rem);
+      background: linear-gradient(90deg, transparent, var(--border-hi) 25%, var(--border-hi) 75%, transparent);
+    }
+    .divider-terra {
+      height: 1px; margin: 0 clamp(1.5rem, 5vw, 5rem);
+      background: linear-gradient(90deg, transparent, var(--terra-lo) 30%, var(--terra-lo) 70%, transparent);
+      opacity: 0.5;
+    }
+
+    /* ─── AI WORKFLOWS SECTION ─── */
+    #workflows { background: var(--bg); }
+
+    .workflows-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1px;
+      margin-top: 3.5rem;
+      border: 1px solid var(--border);
+      background: var(--border);
+    }
+    @media (min-width: 768px) {
+      .workflows-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .wf-card {
+      background: var(--surface);
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+    .wf-card:hover { background: var(--elevated); }
+    .wf-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--terra-lo), var(--terra), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .wf-card:hover::before { opacity: 1; }
+    .wf-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(200,99,56,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .wf-icon {
+      width: 40px; height: 40px;
+      border: 1px solid var(--border-hi);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.5rem;
+      color: var(--terra);
+    }
+    .wf-name {
+      font-family: 'Fraunces', serif;
+      font-size: 1.4rem; font-weight: 300; line-height: 1.2;
+      color: var(--cream); margin-bottom: 0.75rem;
+    }
+    .wf-desc {
+      font-size: 0.85rem; color: var(--cream-sec); line-height: 1.7;
+    }
+    .wf-tools {
+      margin-top: 1.5rem;
+      display: flex; flex-wrap: wrap; gap: 0.35rem;
+    }
+    .wf-tool {
+      font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--jungle-hi); border: 1px solid var(--jungle-lo);
+      padding: 3px 10px; background: rgba(78,107,58,0.08);
+    }
+
+    /* ─── PROOF OF CONCEPT ─── */
+    #proof {
+      background:
+        radial-gradient(ellipse 60% 50% at 90% 50%, rgba(78,107,58,0.07) 0%, transparent 55%),
+        var(--bg);
+    }
+
+    .proof-intro {
+      max-width: 520px;
+      font-size: 0.9rem; color: var(--cream-sec); line-height: 1.75;
+      margin-top: 1rem;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px; margin-top: 3.5rem;
+      border: 1px solid var(--border);
+      background: var(--border);
+    }
+    @media (min-width: 768px) {
+      .stats-row { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--surface);
+      padding: 2rem 1.75rem;
+      position: relative; overflow: hidden;
+      transition: background 0.3s;
+    }
+    .stat-box:hover { background: var(--elevated); }
+    .stat-box::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, var(--terra-lo), transparent);
+    }
+
+    .stat-num {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.6rem, 6vw, 4.5rem);
+      font-weight: 200;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--terra-hi) 0%, var(--terra) 60%, var(--terra-lo) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { margin-top: 0.75rem; font-size: 0.8rem; color: var(--cream-sec); line-height: 1.5; }
+    .stat-ctx { font-size: 0.7rem; color: var(--cream-dim); margin-top: 0.2rem; }
+    .stat-tag {
+      display: inline-block; margin-top: 1rem;
+      font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--jungle-hi); border: 1px solid var(--jungle-lo);
+      padding: 2px 8px; background: rgba(78,107,58,0.08);
+    }
+
+    /* ─── TICKER STRIP ─── */
+    .ticker-wrap {
+      overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 0.9rem 0; background: var(--surface);
+    }
+    .ticker-inner {
+      display: flex; gap: 0;
+      animation: ticker 28s linear infinite;
+      width: max-content;
+    }
+    .ticker-item {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0 2rem; white-space: nowrap;
+      font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--cream-dim);
+    }
+    .ticker-dot {
+      width: 4px; height: 4px; border-radius: 50%; background: var(--terra-lo); flex-shrink: 0;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ─── BACKGROUND CARDS ─── */
+    #background { background: var(--bg); }
+
+    .bg-grid {
+      display: grid; gap: 1px; margin-top: 3.5rem;
+      border: 1px solid var(--border); background: var(--border);
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 768px) { .bg-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .bg-card {
+      background: var(--surface); padding: 2.5rem 2rem;
+      position: relative; overflow: hidden; transition: background 0.3s;
+    }
+    .bg-card:hover { background: var(--elevated); }
+    .bg-card::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, var(--jungle-lo), transparent);
+    }
+    .bg-label {
+      font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--jungle-hi); font-weight: 500; margin-bottom: 1rem;
+    }
+    .bg-heading {
+      font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 300;
+      line-height: 1.2; color: var(--cream);
+    }
+    .bg-detail { margin-top: 0.5rem; font-size: 0.82rem; color: var(--cream-sec); line-height: 1.65; }
+
+    /* ─── STACK ─── */
+    #stack { background: var(--bg); }
+
+    .stack-grid { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 3rem; }
+    .stack-chip {
+      font-size: 0.75rem; letter-spacing: 0.07em;
+      color: var(--cream-sec); background: var(--surface);
+      border: 1px solid var(--border-hi); padding: 7px 16px;
+      cursor: default;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+    }
+    .stack-chip:hover {
+      background: var(--elevated); border-color: var(--terra-lo);
+      color: var(--cream); transform: translateY(-2px);
+    }
+    .stack-chip.featured {
+      border-color: var(--jungle-lo); color: var(--jungle-hi);
+      background: rgba(78,107,58,0.1);
+    }
+    .stack-chip.featured:hover {
+      border-color: var(--jungle-hi); color: var(--cream);
+      background: rgba(78,107,58,0.2);
+    }
+
+    /* ─── CTA ─── */
+    #cta {
+      padding: 8rem clamp(1.5rem, 5vw, 5rem);
+      text-align: center; position: relative; overflow: hidden;
+      background:
+        radial-gradient(ellipse 60% 80% at 50% 60%, rgba(200,99,56,0.09) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 20% 20%, rgba(78,107,58,0.06) 0%, transparent 50%),
+        var(--bg);
+    }
+    /* Leaf deco for CTA */
+    .cta-leaf {
+      position: absolute; bottom: -5%; right: -3%;
+      width: min(45vw, 520px); opacity: 0.05;
+      pointer-events: none; transform: rotate(30deg);
+    }
+
+    .cta-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.8rem, 8vw, 6.5rem);
+      font-weight: 300; letter-spacing: -0.025em; line-height: 1.05;
+      position: relative; z-index: 1;
+    }
+    .cta-title em { font-style: italic; color: var(--terra-hi); }
+    .cta-sub {
+      max-width: 440px; margin: 1.75rem auto 3rem;
+      color: var(--cream-sec); line-height: 1.75; font-size: 0.9rem;
+      position: relative; z-index: 1;
+    }
+
+    /* Button */
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 36px;
+      border: 1px solid var(--terra);
+      color: var(--terra);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      text-decoration: none; position: relative; overflow: hidden;
+      transition: color 0.35s;
+    }
+    .btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--terra);
+      transform: translateX(-101%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn:hover { color: var(--bg); }
+    .btn:hover::before { transform: translateX(0); }
+    .btn > * { position: relative; z-index: 1; }
+    .btn:focus-visible { outline: 2px solid var(--terra); outline-offset: 3px; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 1.75rem clamp(1.5rem, 5vw, 5rem);
+      border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 0.4rem;
+      align-items: center; text-align: center;
+    }
+    @media (min-width: 640px) {
+      footer { flex-direction: row; justify-content: space-between; text-align: left; }
+    }
+    footer p { font-size: 0.7rem; color: var(--cream-dim); letter-spacing: 0.08em; }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ── -->
+  <nav id="nav">
+    <div class="nav-logo">Ronan Dirrane</div>
+    <a class="nav-ig" href="https://www.instagram.com/ronandirrane/" target="_blank" rel="noopener noreferrer">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+      Instagram
+    </a>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section id="hero">
+    <!-- Tropical leaf decorations -->
+    <svg class="leaf-deco" viewBox="0 0 500 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M250 680 C250 680 480 520 490 280 C500 40 320 10 250 20 C180 10 0 40 10 280 C20 520 250 680 250 680Z" fill="var(--terra)" opacity="0.6"/>
+      <path d="M250 680 L250 20" stroke="var(--sand)" stroke-width="1.5" opacity="0.4"/>
+      <path d="M250 200 C200 180 160 160 130 100" stroke="var(--sand)" stroke-width="0.8" opacity="0.3"/>
+      <path d="M250 300 C190 280 140 250 100 180" stroke="var(--sand)" stroke-width="0.8" opacity="0.3"/>
+      <path d="M250 400 C185 375 135 340 110 265" stroke="var(--sand)" stroke-width="0.8" opacity="0.3"/>
+      <path d="M250 200 C300 180 340 160 370 100" stroke="var(--sand)" stroke-width="0.8" opacity="0.3"/>
+      <path d="M250 300 C310 280 360 250 400 180" stroke="var(--sand)" stroke-width="0.8" opacity="0.3"/>
+      <path d="M250 400 C315 375 365 340 390 265" stroke="var(--sand)" stroke-width="0.8" opacity="0.3"/>
+    </svg>
+    <svg class="leaf-deco-2" viewBox="0 0 500 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M250 680 C250 680 480 520 490 280 C500 40 320 10 250 20 C180 10 0 40 10 280 C20 520 250 680 250 680Z" fill="var(--jungle)" opacity="0.7"/>
+    </svg>
+
+    <div class="hero-inner">
+      <p class="hero-eyebrow reveal">AI Workflow Architect</p>
+
+      <h1 class="hero-title reveal d1">
+        Systems that work<br/>
+        <em>while you sleep</em>
+      </h1>
+
+      <p class="hero-sub reveal d2">
+        I build agentic AI workflows — powered by N8N, Claude, and Make.com —
+        that automate your business operations, eliminate manual tasks, and
+        scale your output without scaling your headcount.
+      </p>
+
+      <div class="hero-tags reveal d3">
+        <span class="htag">N8N Workflows</span>
+        <span class="htag">Claude AI</span>
+        <span class="htag">Make.com</span>
+        <span class="htag">Lead Automation</span>
+        <span class="htag">AI Agents</span>
+        <span class="htag">Operations</span>
+        <span class="htag">Galway · Bali</span>
+      </div>
+    </div>
+
+    <div class="scroll-cue reveal d4" aria-hidden="true">
+      <div class="drip-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <div class="divider-terra"></div>
+
+  <!-- ── TICKER ── -->
+  <div class="ticker-wrap">
+    <div class="ticker-inner">
+      <!-- duplicated for seamless loop -->
+      <span class="ticker-item"><span class="ticker-dot"></span>$1M+ Revenue Generated</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>30M+ Social Views</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>N8N Specialist</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>30+ Campaigns Run</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>AI-Powered Systems</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>$300K in 6 Months</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>15+ Team Members Managed</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Claude AI Workflows</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>$1M+ Revenue Generated</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>30M+ Social Views</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>N8N Specialist</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>30+ Campaigns Run</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>AI-Powered Systems</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>$300K in 6 Months</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>15+ Team Members Managed</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Claude AI Workflows</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ── AI WORKFLOWS ── -->
+  <section id="workflows" class="sec">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal">
+        <p class="sec-label">Core Offer</p>
+        <h2 class="sec-title">AI Agentic<br/><em>Workflows</em></h2>
+      </div>
+      <p class="reveal d1" style="margin-top:1rem; max-width:520px; color:var(--cream-sec); font-size:0.9rem; line-height:1.75;">
+        Small-scale, high-impact AI agents that handle real business operations —
+        from lead research to client onboarding — running 24/7 without you in the loop.
+      </p>
+
+      <div class="workflows-grid">
+
+        <div class="wf-card reveal d1">
+          <div class="wf-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+          </div>
+          <div class="wf-name">Lead Research &amp;<br/>Enrichment Agents</div>
+          <div class="wf-desc">
+            Automated pipelines that pull leads from Apollo or Storeleads, enrich with firmographic data,
+            score by ICP fit, and drop qualified prospects directly into your outreach tool —
+            without a VA touching a spreadsheet.
+          </div>
+          <div class="wf-tools">
+            <span class="wf-tool">N8N</span>
+            <span class="wf-tool">Apollo</span>
+            <span class="wf-tool">Claude</span>
+            <span class="wf-tool">Storeleads</span>
+          </div>
+        </div>
+
+        <div class="wf-card reveal d2">
+          <div class="wf-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="wf-name">Hyper-Personalised<br/>Outreach Systems</div>
+          <div class="wf-desc">
+            Claude-powered copy generation that reads a prospect's website and LinkedIn,
+            drafts personalised first lines at scale, and injects them into Instantly or Smartlead
+            sequences — 500+ unique emails per day.
+          </div>
+          <div class="wf-tools">
+            <span class="wf-tool">Claude AI</span>
+            <span class="wf-tool">Instantly</span>
+            <span class="wf-tool">Smartlead</span>
+            <span class="wf-tool">N8N</span>
+          </div>
+        </div>
+
+        <div class="wf-card reveal d3">
+          <div class="wf-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="wf-name">Operations &amp;<br/>Fulfilment Automation</div>
+          <div class="wf-desc">
+            End-to-end workflow builds: new client onboarding, contract generation, task creation in ClickUp
+            or Asana, Slack notifications, and automated check-ins — the entire ops layer on autopilot.
+          </div>
+          <div class="wf-tools">
+            <span class="wf-tool">Make.com</span>
+            <span class="wf-tool">ClickUp</span>
+            <span class="wf-tool">Zapier</span>
+            <span class="wf-tool">N8N</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── PROOF OF CONCEPT ── -->
+  <section id="proof" class="sec">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal">
+        <p class="sec-label">Proof of Concept</p>
+        <h2 class="sec-title">Systems I've<br/><em>already built</em></h2>
+      </div>
+      <p class="proof-intro reveal d1">
+        Before the AI workflows — the same principles applied to cold email and go-to-market.
+        Here's what those systems produced.
+      </p>
+
+      <div class="stats-row">
+        <div class="stat-box reveal d1">
+          <div class="stat-num">$1M+</div>
+          <p class="stat-label">Cash collected in 9 months</p>
+          <p class="stat-ctx">Young with Solutions Agency</p>
+          <span class="stat-tag">GTM Engine</span>
+        </div>
+        <div class="stat-box reveal d2">
+          <div class="stat-num">$300K+</div>
+          <p class="stat-label">Cash collected in 6 months</p>
+          <p class="stat-ctx">Loud Lion</p>
+          <span class="stat-tag">Cold Email System</span>
+        </div>
+        <div class="stat-box reveal d3">
+          <div class="stat-num">30M+</div>
+          <p class="stat-label">Social media views generated</p>
+          <p class="stat-ctx">Across client accounts</p>
+          <span class="stat-tag">Content Engine</span>
+        </div>
+        <div class="stat-box reveal d4">
+          <div class="stat-num">30+</div>
+          <p class="stat-label">Lead gen campaigns run</p>
+          <p class="stat-ctx">SMMA · Media · Law · SaaS · Ecom</p>
+          <span class="stat-tag">Multi-vertical</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── BACKGROUND ── -->
+  <section id="background" class="sec">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal">
+        <p class="sec-label">Background</p>
+        <h2 class="sec-title">Credentials &amp;<br/><em>experience</em></h2>
+      </div>
+
+      <div class="bg-grid">
+        <div class="bg-card reveal d1">
+          <p class="bg-label">Education</p>
+          <div class="bg-heading">1.1 Degree</div>
+          <p class="bg-detail">Business Information Systems<br/>University of Galway, Ireland</p>
+        </div>
+        <div class="bg-card reveal d2">
+          <p class="bg-label">Enterprise</p>
+          <div class="bg-heading">Cloud Engineer</div>
+          <p class="bg-detail">SAP · 1 year<br/>Enterprise cloud infrastructure</p>
+        </div>
+        <div class="bg-card reveal d3">
+          <p class="bg-label">Marketing</p>
+          <div class="bg-heading">4 Years</div>
+          <p class="bg-detail">Digital marketing & growth<br/>Managed 15+ people, hired 10+</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ── TECH STACK ── -->
+  <section id="stack" class="sec">
+    <div class="max-w-6xl mx-auto">
+      <div class="reveal">
+        <p class="sec-label">Tech Stack</p>
+        <h2 class="sec-title">Tools I build<br/><em>with daily</em></h2>
+      </div>
+
+      <div class="stack-grid reveal d1">
+        <!-- AI / Automation — featured -->
+        <span class="stack-chip featured">N8N</span>
+        <span class="stack-chip featured">Claude AI</span>
+        <span class="stack-chip featured">Make.com</span>
+        <span class="stack-chip featured">Zapier</span>
+        <!-- Outreach -->
+        <span class="stack-chip">Instantly</span>
+        <span class="stack-chip">Smartlead</span>
+        <span class="stack-chip">Email Bison</span>
+        <span class="stack-chip">Apollo.io</span>
+        <!-- Ads -->
+        <span class="stack-chip">Meta Ads</span>
+        <span class="stack-chip">Google Ads</span>
+        <!-- Funnels / CRM -->
+        <span class="stack-chip">ClickFunnels</span>
+        <span class="stack-chip">Klaviyo</span>
+        <!-- PM / Ops -->
+        <span class="stack-chip">ClickUp</span>
+        <span class="stack-chip">Asana</span>
+        <span class="stack-chip">Calendly</span>
+        <!-- Ecom / Web -->
+        <span class="stack-chip">Shopify</span>
+        <span class="stack-chip">WordPress</span>
+        <!-- Research -->
+        <span class="stack-chip">Storeleads</span>
+        <span class="stack-chip">BuiltWith</span>
+        <span class="stack-chip">Antigravity</span>
+      </div>
+
+      <p class="reveal d2" style="margin-top:1.5rem; font-size:0.75rem; color:var(--cream-dim); letter-spacing:0.06em;">
+        <span style="color:var(--jungle-hi);">■</span> &nbsp;Core AI / Automation stack
+      </p>
+    </div>
+  </section>
+
+  <div class="divider-terra"></div>
+
+  <!-- ── CTA ── -->
+  <section id="cta">
+    <svg class="cta-leaf" viewBox="0 0 500 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M250 680 C250 680 480 520 490 280 C500 40 320 10 250 20 C180 10 0 40 10 280 C20 520 250 680 250 680Z" fill="var(--jungle)"/>
+    </svg>
+
+    <p class="sec-label reveal" style="position:relative;z-index:1;">Let's Build</p>
+    <h2 class="cta-title reveal d1">
+      Want a system<br/>
+      that runs <em>itself?</em>
+    </h2>
+    <p class="cta-sub reveal d2">
+      Whether you need a single automated workflow or a full AI-powered
+      operations layer — reach out on Instagram and let's scope it.
+    </p>
+    <div class="reveal d3" style="position:relative;z-index:1;">
+      <a class="btn" href="https://www.instagram.com/ronandirrane/" target="_blank" rel="noopener noreferrer">
+        <span>Get in Touch</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M7 17L17 7M17 7H7M17 7v10"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <p>© 2025 Ronan Dirrane</p>
+    <p>Galway, Ireland · Available Worldwide</p>
+  </footer>
+
+  <script>
+    // Nav scroll
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    // Scroll reveal
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.07, rootMargin: '0px 0px -20px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Hero fires on load
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        document.querySelectorAll('#hero .reveal').forEach(el => el.classList.add('in'));
+      }, 150);
+    });
+  </script>
+</body>
+</html>
